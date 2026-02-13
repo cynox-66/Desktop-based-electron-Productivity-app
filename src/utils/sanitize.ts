@@ -6,7 +6,7 @@ import DOMPurify from 'dompurify';
 
 // Configure DOMPurify with safe defaults
 const purifyConfig = {
-    ALLOWED_TAGS: ['b', 'i', 'u', 'strong', 'em', 'span', 'br', 'p', 'div'],
+    ALLOWED_TAGS: ['b', 'i', 'u', 'strong', 'em', 'span', 'br', 'p', 'div', 'h1', 'h2', 'h3', 'ul', 'ol', 'li', 'blockquote'],
     ALLOWED_ATTR: ['style'],
     // Disallow any URL-based attributes to prevent script injection
     FORBID_ATTR: ['href', 'src', 'xlink:href', 'action', 'formaction'],

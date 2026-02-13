@@ -1,3 +1,14 @@
+/**
+ * Meridian — Electron Main Process
+ * 
+ * Entry point for the Electron main process.
+ * Handles:
+ * - Application lifecycle (app.whenReady, window management)
+ * - IPC communication with renderer process
+ * - Database initialization and queries
+ * - Native OS integrations (dock, menu bar)
+ */
+
 import { app, BrowserWindow, ipcMain } from 'electron'
 import { initDB, getDB } from './database'
 
@@ -24,15 +35,22 @@ export const RENDERER_DIST = path.join(process.env.APP_ROOT, 'dist')
 
 process.env.VITE_PUBLIC = VITE_DEV_SERVER_URL ? path.join(process.env.APP_ROOT, 'public') : RENDERER_DIST
 
+const isDev = !app.isPackaged
+
 let win: BrowserWindow | null
 
 function createWindow() {
   win = new BrowserWindow({
-    icon: path.join(process.env.VITE_PUBLIC, 'electron-vite.svg'),
+    icon: path.join(process.env.APP_ROOT, 'build', 'icon.icns'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.mjs'),
     },
   })
+
+  // Only open DevTools in development
+  if (isDev) {
+    win.webContents.openDevTools()
+  }
 
   // Test active push message to Renderer-process.
   win.webContents.on('did-finish-load', () => {

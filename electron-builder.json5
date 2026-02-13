@@ -1,32 +1,72 @@
-// @see - https://www.electron.build/configuration/configuration
+// ┌───────────────────────────────────────────────────────────┐
+// │ Meridian — Electron Builder Configuration                │
+// │ Single source of truth for macOS .dmg build settings     │
+// │ @see https://www.electron.build/configuration             │
+// └───────────────────────────────────────────────────────────┘
 {
   "$schema": "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
-  "appId": "YourAppID",
-  "asar": true,
-  "productName": "YourAppName",
+
+  // ─── Identity ───────────────────────────────────────────────
+  // These values must match package.json for consistency
+  "appId": "com.meridian.app",
+  "productName": "Meridian",
+
+  // ─── Build Resources & Output ───────────────────────────────
+  // electron-builder looks in `build/` for icons and other assets by default
   "directories": {
+    "buildResources": "build",
     "output": "release/${version}"
   },
+
+  // ─── Files to include in the app bundle ─────────────────────
   "files": [
-    "dist",
-    "dist-electron"
+    "dist/**/*",
+    "dist-electron/**/*"
   ],
+
+  // ─── macOS Configuration ────────────────────────────────────
   "mac": {
+    "category": "public.app-category.productivity",
+    "icon": "build/icon.icns",
     "target": [
-      "dmg"
+      {
+        "target": "dmg",
+        "arch": ["universal"]
+      }
     ],
-    "artifactName": "${productName}-Mac-${version}-Installer.${ext}"
+    "artifactName": "${productName}-${version}-mac-${arch}.${ext}",
+    // No code signing for now
+    "identity": null
   },
+  "dmg": {
+    "contents": [
+      {
+        "x": 130,
+        "y": 220
+      },
+      {
+        "x": 410,
+        "y": 220,
+        "type": "link",
+        "path": "/Applications"
+      }
+    ],
+    "window": {
+      "width": 540,
+      "height": 380
+    }
+  },
+
+  // ─── Windows Configuration (future-proofing) ────────────────
   "win": {
+    "icon": "build/icon.ico",
     "target": [
       {
         "target": "nsis",
-        "arch": [
-          "x64"
-        ]
+        "arch": ["x64"]
       }
     ],
-    "artifactName": "${productName}-Windows-${version}-Setup.${ext}"
+    "artifactName": "${productName}-${version}-win-${arch}-setup.${ext}"
   },
   "nsis": {
     "oneClick": false,
@@ -34,10 +74,11 @@
     "allowToChangeInstallationDirectory": true,
     "deleteAppDataOnUninstall": false
   },
+
+  // ─── Linux Configuration (future-proofing) ──────────────────
   "linux": {
-    "target": [
-      "AppImage"
-    ],
-    "artifactName": "${productName}-Linux-${version}.${ext}"
+    "icon": "build",
+    "target": ["AppImage"],
+    "artifactName": "${productName}-${version}-linux-${arch}.${ext}"
   }
 }
